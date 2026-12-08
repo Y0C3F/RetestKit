@@ -1,0 +1,24 @@
+test_id: TEST-URL-WHATISMYIPADDRESS-COM
+name: URL Security Headers (whatismyipaddress.com)
+description: Auto-generated non-destructive header check from URL Auditor.
+category: web
+finding_reference: FIND-URL-WHATISMYIPADDRESS-COM-5EE2
+definition_version: "1.0.0"
+target:
+  host: whatismyipaddress.com
+  port: 443
+  protocol: HTTPS
+  path: /
+verification_method: http_headers
+expected_state:
+  http_method: GET
+  verify_tls: false
+  required_headers:
+    Strict-Transport-Security:
+      contains: max-age=
+    Content-Security-Policy: "*"
+    X-Content-Type-Options:
+      equals: nosniff
+    X-Frame-Options: "*"
+timeout_seconds: 5.0
+risk_classification: Medium

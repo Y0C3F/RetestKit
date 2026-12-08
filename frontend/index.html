@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RetestKit — Continuous Vulnerability Remediation Verification</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+</head>
+<body class="flex min-h-screen text-slate-200">
+  <aside class="w-64 shrink-0 border-r border-indigo-950/80 bg-[#080c1a] flex flex-col">
+    <div class="p-4 border-b border-indigo-950/80 flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center font-bold text-white shadow">RK</div>
+      <div>
+        <div class="font-bold tracking-wide text-slate-100 leading-tight">RetestKit</div>
+        <div class="text-[11px] text-sky-400 font-mono">VERIFICATION v1.1.0</div>
+      </div>
+    </div>
+
+    <nav class="flex-1 p-3 space-y-1">
+      <button class="nav-item active" data-view="urlaudit"><i data-lucide="globe" class="w-4 h-4"></i><span>Link &amp; IP Intelligence</span></button>
+      <button class="nav-item" data-view="findings"><i data-lucide="shield-alert" class="w-4 h-4"></i><span>Findings &amp; Evidence</span></button>
+      <button class="nav-item" data-view="schedules"><i data-lucide="clock" class="w-4 h-4"></i><span>Schedules &amp; Audit</span></button>
+      <button class="nav-item" data-view="reports"><i data-lucide="file-text" class="w-4 h-4"></i><span>Reports</span></button>
+    </nav>
+
+    <div class="p-3 border-t border-indigo-950/80 text-xs flex items-center justify-between">
+      <span id="user-badge" class="text-slate-400 truncate">Not signed in</span>
+      <button id="logout-btn" class="text-sky-400 hover:text-sky-300 font-medium">Sign out</button>
+    </div>
+  </aside>
+
+  <div class="flex-1 flex flex-col min-w-0">
+    <header class="h-14 border-b border-indigo-950/80 bg-[#080c1a]/90 backdrop-blur px-6 flex items-center justify-between gap-3">
+      <h1 id="page-title" class="text-base font-semibold text-slate-100">Link &amp; IP Intelligence</h1>
+      <div class="flex items-center gap-2.5">
+        <button id="btn-emergency-stop" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-slate-300 border border-slate-700 text-xs font-medium">Emergency Stop: OFF</button>
+        <button id="btn-verify-all-hdr" class="px-3 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-xs font-medium">Verify All Findings</button>
+        <span id="health-pill" class="px-3 py-1 rounded-full text-xs font-medium bg-slate-800 text-slate-300">Checking...</span>
+      </div>
+    </header>
+
+    <main class="flex-1 p-6 overflow-y-auto space-y-6">
+      <!-- Findings & Evidence -->
+      <section id="view-findings" class="view-section space-y-4">
+        <div class="soc-card p-4 border border-sky-500/30 bg-gradient-to-r from-indigo-950/40 via-[#11162b] to-sky-950/30 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div class="text-sm font-semibold text-sky-300">Interactive Local Homelab Sandbox (Live Remediation Test)</div>
+            <p id="homelab-status-text" class="text-xs text-slate-300 mt-1">Launch an isolated local HTTP target on 127.0.0.1 to test STILL_PRESENT → FIXED → REAPPEARED live.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs">
+            <button id="btn-hl-start" class="px-3 py-1.5 rounded bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold">1. Launch Local Target</button>
+            <button id="btn-hl-verify" class="px-3 py-1.5 rounded bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold">2. Verify Now</button>
+            <button id="btn-hl-toggle" class="px-3 py-1.5 rounded bg-indigo-500 hover:bg-indigo-400 text-white font-semibold">3. Toggle Fix / Break Headers</button>
+          </div>
+        </div>
+        <div class="soc-card p-4 flex flex-wrap gap-3 items-center justify-between">
+          <div class="flex flex-wrap gap-2 items-center text-xs">
+            <input id="find-search" placeholder="Search ID, title, asset..." class="soc-input px-3 py-1.5 w-48" />
+            <select id="find-status" class="soc-input px-3 py-1.5">
+              <option value="">All Statuses</option>
+              <option value="FIXED">FIXED</option><option value="STILL_PRESENT">STILL_PRESENT</option><option value="REAPPEARED">REAPPEARED</option><option value="NOT_VERIFIABLE">NOT_VERIFIABLE</option><option value="NEVER_TESTED">NEVER_TESTED</option>
+            </select>
+            <select id="find-severity" class="soc-input px-3 py-1.5">
+              <option value="">All Severities</option>
+              <option value="Critical">Critical</option><option value="High">High</option><option value="Medium">Medium</option><option value="Low">Low</option>
+            </select>
+            <button id="btn-filter-findings" class="px-3 py-1.5 rounded bg-sky-500 text-slate-950 font-semibold">Filter</button>
+          </div>
+          <form id="import-findings-form" class="flex gap-2 items-center text-xs">
+            <input id="import-findings-file" type="file" accept=".csv,.json" class="text-slate-300" required />
+            <button type="submit" class="px-3 py-1.5 rounded bg-indigo-500 text-white font-semibold">Import CSV/JSON</button>
+          </form>
+        </div>
+
+        <div class="soc-card overflow-x-auto">
+          <div class="p-4 border-b border-indigo-950/80 flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-semibold text-sky-300">Link &amp; IP Intelligence Searches &amp; Subdomain Evidence</h3>
+              <p class="text-[11px] text-slate-400">Inspect every searched link or IP address, discovered subdomains, ASN/Geo, TLS certificate, and detected tech stack.</p>
+            </div>
+          </div>
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-900/70 text-slate-400 border-b border-indigo-950/80">
+              <tr><th class="p-3">Target</th><th class="p-3">Grade / Score</th><th class="p-3">IP / Country / ASN</th><th class="p-3">Subdomains</th><th class="p-3">Tech Stack</th><th class="p-3">Weaknesses</th><th class="p-3">Action</th></tr>
+            </thead>
+            <tbody id="findings-intel-body" class="divide-y divide-indigo-950/60"></tbody>
+          </table>
+        </div>
+
+        <div class="soc-card overflow-x-auto">
+          <div class="p-4 border-b border-indigo-950/80 text-sm font-semibold">Tracked Findings &amp; Cryptographic Evidence</div>
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-900/70 text-slate-400 border-b border-indigo-950/80">
+              <tr><th class="p-3">ID</th><th class="p-3">Title</th><th class="p-3">Severity</th><th class="p-3">Asset</th><th class="p-3">Owner</th><th class="p-3">Status</th><th class="p-3">Actions</th></tr>
+            </thead>
+            <tbody id="findings-table-body" class="divide-y divide-indigo-950/60"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Schedules & Audit -->
+      <section id="view-schedules" class="view-section space-y-4">
+        <form id="create-schedule-form" class="soc-card p-4 flex flex-wrap gap-3 items-end text-xs">
+          <div><label class="block text-slate-400 mb-1">Schedule Name</label><input id="sch-name" required placeholder="Weekly Remediation Check" class="soc-input px-3 py-1.5 w-64" /></div>
+          <div><label class="block text-slate-400 mb-1">Frequency</label><select id="sch-freq" class="soc-input px-3 py-1.5"><option value="weekly">Weekly</option><option value="daily">Daily</option></select></div>
+          <button type="submit" class="px-3 py-1.5 rounded bg-sky-500 text-slate-950 font-semibold">Create Schedule</button>
+        </form>
+        <div class="soc-card overflow-x-auto">
+          <div class="p-4 border-b border-indigo-950/80 text-sm font-semibold">Scheduled Jobs</div>
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-900/70 text-slate-400 border-b border-indigo-950/80">
+              <tr><th class="p-3">ID</th><th class="p-3">Name</th><th class="p-3">Frequency</th><th class="p-3">Enabled</th><th class="p-3">Last Run</th><th class="p-3">Action</th></tr>
+            </thead>
+            <tbody id="schedules-table-body" class="divide-y divide-indigo-950/60"></tbody>
+          </table>
+        </div>
+        <div class="soc-card overflow-x-auto">
+          <div class="p-4 border-b border-indigo-950/80 text-sm font-semibold">Authorization Audit Trail</div>
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-900/70 text-slate-400 border-b border-indigo-950/80">
+              <tr><th class="p-3">Timestamp</th><th class="p-3">Actor</th><th class="p-3">Decision</th><th class="p-3">Target</th><th class="p-3">Reason</th></tr>
+            </thead>
+            <tbody id="audit-table-body" class="divide-y divide-indigo-950/60"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 6. Reports -->
+      <section id="view-reports" class="view-section space-y-4">
+        <div class="soc-card p-4 flex flex-wrap gap-3 items-center justify-between text-xs">
+          <div class="flex flex-wrap gap-2 items-center">
+            <select id="rep-type" class="soc-input px-3 py-1.5">
+              <option value="full">Full Penetration Test Retest Report</option>
+              <option value="progress">Remediation Progress Report</option>
+              <option value="reappeared">Reappeared Vulnerabilities Report</option>
+            </select>
+            <select id="rep-fmt" class="soc-input px-3 py-1.5"><option value="html">HTML (Print-Ready)</option><option value="json">JSON</option></select>
+            <button id="btn-gen-report" class="px-4 py-1.5 rounded bg-sky-500 text-slate-950 font-semibold">Generate Report</button>
+          </div>
+          <span id="rep-msg" class="text-slate-400"></span>
+        </div>
+        <div class="soc-card overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-900/70 text-slate-400 border-b border-indigo-950/80">
+              <tr><th class="p-3">Report File</th><th class="p-3">Size</th><th class="p-3">Download</th></tr>
+            </thead>
+            <tbody id="reports-table-body" class="divide-y divide-indigo-950/60"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Link & IP Intelligence (Primary Landing View) -->
+      <section id="view-urlaudit" class="view-section active space-y-6">
+        <div class="soc-card relative overflow-hidden p-5 md:p-6 border border-sky-500/30">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-center relative z-10">
+            <div class="lg:col-span-2 space-y-4">
+              <div>
+                <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-500/30 text-[11px] font-mono text-sky-300 mb-2">
+                  <span class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse"></span>
+                  3D PASSIVE RECON &amp; POSTURE ENGINE
+                </div>
+                <h3 class="text-lg font-bold text-slate-100">Link &amp; IP Address Intelligence Auditor</h3>
+                <p class="text-xs text-slate-400 mt-1">Gather full passive intelligence on any authorized link, domain, or IP address: DNS &amp; ASN/Geo, HTTP Headers, TLS/X.509 Certificate, Tech Stack, Subdomain Discovery, and Live Target Screenshot.</p>
+              </div>
+              <form id="url-audit-form" class="space-y-3 text-xs">
+                <div class="flex flex-wrap gap-3 items-center">
+                  <input id="ua-url" required placeholder="https://example.com, domain.com, or IP address (e.g. 1.1.1.1)" class="soc-input flex-1 min-w-[260px] px-3.5 py-2.5 font-mono text-sm" />
+                  <button id="btn-run-url-audit" type="submit" class="px-5 py-2.5 rounded-lg bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-slate-950 font-bold shadow-lg transition-all">Analyze Target</button>
+                </div>
+                <div class="flex flex-wrap gap-4 items-center text-slate-300">
+                  <label class="flex items-center gap-2 cursor-pointer">
+                    <input id="ua-auth-confirm" type="checkbox" required class="accent-emerald-400" />
+                    <span>I confirm explicit authorization for passive checks</span>
+                  </label>
+                  <label class="flex items-center gap-2 cursor-pointer">
+                    <input id="ua-check-dns" type="checkbox" checked class="accent-sky-400" />
+                    <span>Extended DNS (SPF/DMARC/MX/NS/CAA)</span>
+                  </label>
+                  <label class="flex items-center gap-2 cursor-pointer">
+                    <input id="ua-discover-subs" type="checkbox" checked class="accent-cyan-400" />
+                    <span>Discover Subdomains</span>
+                  </label>
+                  <label class="flex items-center gap-2 cursor-pointer">
+                    <input id="ua-capture-shot" type="checkbox" checked class="accent-violet-400" />
+                    <span>Capture Live Screenshot</span>
+                  </label>
+                  <label class="flex items-center gap-2 cursor-pointer">
+                    <input id="ua-save-findings" type="checkbox" class="accent-indigo-400" />
+                    <span>Save as Tracked Finding</span>
+                  </label>
+                </div>
+              </form>
+            </div>
+            <div class="h-52 lg:h-56 relative rounded-xl border border-indigo-900/60 bg-slate-950/50 overflow-hidden">
+              <canvas id="ua-3d-canvas" class="w-full h-full block"></canvas>
+              <div class="absolute bottom-2 left-3 right-3 flex justify-between text-[10px] font-mono text-slate-400 pointer-events-none">
+                <span>INTERACTIVE 3D TARGET CORE</span>
+                <span id="ua-3d-label" class="text-sky-400">IDLE</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Animated Scanning Banner -->
+        <div id="ua-scanning-panel" class="hidden soc-card p-5 border border-sky-500/40 pulse-glow space-y-3">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-sky-300 flex items-center gap-2">
+              <span class="inline-block w-2 h-2 rounded-full bg-sky-400 animate-ping"></span>
+              Gathering Target Intelligence, Subdomains &amp; Live Screenshot...
+            </span>
+            <span id="ua-scan-step" class="font-mono text-slate-400">Resolving DNS, IP &amp; ASN...</span>
+          </div>
+          <div class="scan-bar-track"><div class="scan-bar-sweep"></div></div>
+        </div>
+
+        <!-- Rich Results Panel -->
+        <div id="ua-results-panel" class="hidden space-y-5">
+          <!-- Top Score Gauge + Overview -->
+          <div class="soc-card tilt-card p-5 stagger-card stagger-1 flex flex-col md:flex-row items-center gap-6 border border-indigo-900/70">
+            <div class="relative w-28 h-28 shrink-0 flex items-center justify-center">
+              <svg class="w-28 h-28" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(51,65,85,0.5)" stroke-width="8" />
+                <circle id="ua-score-ring" class="score-ring-circle" cx="50" cy="50" r="42" fill="none" stroke="#38bdf8" stroke-width="8" stroke-linecap="round" stroke-dasharray="263.89" stroke-dashoffset="263.89" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="ua-res-grade" class="text-2xl font-extrabold text-sky-400 leading-none">-</span>
+                <span id="ua-res-score-num" class="text-[11px] font-mono text-slate-400 mt-1">0/100</span>
+              </div>
+            </div>
+            <div id="ua-res-overview" class="flex-1 w-full space-y-2 text-xs"></div>
+          </div>
+
+          <!-- URL Anatomy (8 Components) -->
+          <div id="ua-url-components-card" class="soc-card tilt-card p-4 stagger-card stagger-2 space-y-3 border border-sky-500/20">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-sky-300 uppercase tracking-wider">Anatomie &amp; Composants de l'URL (8 Composants)</span>
+              <span class="text-[11px] font-mono text-slate-400">URL STRUCTURE</span>
+            </div>
+            <div id="ua-url-components-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs"></div>
+            <div id="ua-url-query-params" class="hidden pt-2 border-t border-indigo-950/70 flex flex-wrap gap-1.5 items-center text-xs"></div>
+          </div>
+
+          <!-- Live Screenshot Preview + Subdomain Discovery -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div id="ua-screenshot-card" class="soc-card tilt-card p-4 stagger-card stagger-2 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-violet-300 uppercase tracking-wider">Live Target Visual Preview</span>
+                <span id="ua-screenshot-meta" class="text-[11px] font-mono text-slate-400"></span>
+              </div>
+              <div id="ua-screenshot-container" class="browser-frame">
+                <div class="browser-frame-bar">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/80"></span>
+                  <span id="ua-browser-url" class="ml-2 text-[11px] font-mono text-slate-400 truncate">-</span>
+                </div>
+                <div id="ua-screenshot-body" class="p-3 flex items-center justify-center min-h-[190px] bg-slate-950/90 text-xs text-slate-400">
+                  No screenshot captured.
+                </div>
+              </div>
+            </div>
+
+            <div id="ua-subdomains-card" class="soc-card tilt-card p-4 stagger-card stagger-3 space-y-3 flex flex-col">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-cyan-300 uppercase tracking-wider">Subdomain Discovery (<span id="ua-sub-count">0</span>)</span>
+                <span id="ua-sub-sources" class="text-[11px] font-mono text-slate-400"></span>
+              </div>
+              <input id="ua-sub-filter" placeholder="Filter subdomains (e.g. api, mail, dev)..." class="soc-input px-3 py-1.5 text-xs font-mono" />
+              <div id="ua-subdomains-list" class="flex flex-wrap gap-1.5 max-h-52 overflow-y-auto content-start"></div>
+            </div>
+          </div>
+
+          <!-- 4 Staggered Intelligence Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="soc-card tilt-card p-4 stagger-card stagger-2 space-y-2">
+              <div class="text-xs font-semibold text-sky-300 uppercase tracking-wider">Network, IP/ASN &amp; DNS Intelligence</div>
+              <div id="ua-card-network" class="space-y-0.5"></div>
+            </div>
+            <div class="soc-card tilt-card p-4 stagger-card stagger-3 space-y-2">
+              <div class="text-xs font-semibold text-emerald-300 uppercase tracking-wider">TLS &amp; X.509 Certificate</div>
+              <div id="ua-card-tls" class="space-y-0.5"></div>
+            </div>
+            <div class="soc-card tilt-card p-4 stagger-card stagger-4 space-y-2">
+              <div class="text-xs font-semibold text-indigo-300 uppercase tracking-wider">HTTP, Redirects &amp; Posture Files</div>
+              <div id="ua-card-http" class="space-y-0.5"></div>
+            </div>
+            <div class="soc-card tilt-card p-4 stagger-card stagger-5 space-y-2">
+              <div class="text-xs font-semibold text-amber-300 uppercase tracking-wider">Cookies &amp; CORS Posture</div>
+              <div id="ua-card-cookies" class="space-y-0.5"></div>
+            </div>
+          </div>
+
+          <!-- Technology Stack & Page Metadata -->
+          <div class="soc-card tilt-card p-4 stagger-card stagger-4 space-y-3">
+            <div class="text-xs font-semibold text-fuchsia-300 uppercase tracking-wider">Technology Stack &amp; Page Metadata</div>
+            <div id="ua-tech-badges" class="flex flex-wrap gap-2"></div>
+            <div id="ua-card-tech" class="grid grid-cols-1 md:grid-cols-2 gap-x-6"></div>
+          </div>
+
+          <!-- HTTP Security Headers Matrix -->
+          <div class="soc-card overflow-x-auto stagger-card stagger-4">
+            <div class="p-4 border-b border-indigo-950/80 text-sm font-semibold">HTTP Security Headers Matrix (8 Checks)</div>
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-900/70 text-slate-400 border-b border-indigo-950/80">
+                <tr><th class="p-3">Header</th><th class="p-3">Status</th><th class="p-3">Severity</th><th class="p-3">Observed Value / Recommendation</th></tr>
+              </thead>
+              <tbody id="ua-headers-matrix-body" class="divide-y divide-indigo-950/60"></tbody>
+            </table>
+          </div>
+
+          <!-- Weaknesses Table -->
+          <div class="soc-card overflow-x-auto stagger-card stagger-5">
+            <div class="p-4 border-b border-indigo-950/80 text-sm font-semibold">Detected Weaknesses &amp; Remediation Guidance</div>
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-900/70 text-slate-400 border-b border-indigo-950/80">
+                <tr><th class="p-3">Severity</th><th class="p-3">Category</th><th class="p-3">Weakness</th><th class="p-3">Evidence</th><th class="p-3">Remediation</th></tr>
+              </thead>
+              <tbody id="ua-weaknesses-body" class="divide-y divide-indigo-950/60"></tbody>
+            </table>
+          </div>
+
+          <!-- Collapsible Raw Redacted Headers -->
+          <details class="soc-card p-4 text-xs">
+            <summary class="cursor-pointer font-semibold text-slate-300 hover:text-sky-300">Inspect Raw Redacted HTTP Response Headers</summary>
+            <pre id="ua-raw-headers" class="mt-3 p-3 rounded bg-slate-950 text-emerald-300 font-mono text-[11px] overflow-x-auto"></pre>
+          </details>
+        </div>
+
+        <div class="soc-card overflow-x-auto">
+          <div class="p-4 border-b border-indigo-950/80 text-sm font-semibold">Recent Audited Links &amp; IPs</div>
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-900/70 text-slate-400 border-b border-indigo-950/80">
+              <tr><th class="p-3">Target</th><th class="p-3">Grade</th><th class="p-3">Score</th><th class="p-3">Weaknesses</th><th class="p-3">Subdomains</th><th class="p-3">Time</th><th class="p-3">Action</th></tr>
+            </thead>
+            <tbody id="ua-history-body" class="divide-y divide-indigo-950/60"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Evidence Modal -->
+  <div id="evidence-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
+    <div class="soc-card w-full max-w-4xl max-h-[88vh] overflow-y-auto p-6 space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 id="ev-modal-title" class="text-base font-bold text-sky-300">Finding Evidence</h3>
+        <button id="ev-modal-close" class="text-slate-400 hover:text-white text-sm">Close ✕</button>
+      </div>
+      <div id="ev-modal-body" class="space-y-3 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- Login Modal -->
+  <div id="login-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/90 backdrop-blur-sm">
+    <div class="soc-card w-full max-w-md p-6 space-y-4">
+      <h2 class="text-lg font-bold text-slate-100">Sign in to RetestKit</h2>
+      <p class="text-xs text-slate-400">Default Admin: <code class="text-sky-300">admin</code> / <code class="text-sky-300">RetestKitAdmin!2026</code></p>
+      <form id="login-form" class="space-y-3">
+        <input id="login-username" required placeholder="Username" class="soc-input w-full px-3 py-2 text-sm" />
+        <input id="login-password" type="password" required placeholder="Password" class="soc-input w-full px-3 py-2 text-sm" />
+        <div id="login-error" class="text-xs text-rose-400"></div>
+        <button type="submit" class="w-full py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm">Authenticate</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/cyber3d.js"></script>
+  <script src="/assets/js/app.js"></script>
+</body>
+</html>

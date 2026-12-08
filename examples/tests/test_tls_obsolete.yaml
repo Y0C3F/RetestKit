@@ -1,0 +1,23 @@
+test_id: TEST-TLS-001
+name: Verify Obsolete TLS 1.0/1.1 Disabled
+description: Confirms that TLS 1.0 and TLS 1.1 cannot be negotiated while TLS 1.2+ is supported.
+category: tls
+finding_reference: FIND-001
+definition_version: "1.0.0"
+target:
+  host: 127.0.0.1
+  port: 8443
+  protocol: TLS
+  sni: localhost
+verification_method: tls_security
+expected_state:
+  forbidden_versions:
+    - TLSv1.0
+    - TLSv1.1
+  required_versions:
+    - TLSv1.2
+    - TLSv1.3
+  verify_cert: false
+timeout_seconds: 3.0
+remediation_guidance: Configure TLS server to disable TLSv1.0/TLSv1.1 and allow TLSv1.2 and TLSv1.3 only.
+risk_classification: High

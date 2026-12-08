@@ -1,0 +1,16 @@
+test_id: TEST-TCP-001
+name: Verify Telnet Port 23 Closed
+description: Confirms that previously exposed TCP port 23 is closed.
+category: network
+finding_reference: FIND-002
+definition_version: "1.0.0"
+target:
+  host: 127.0.0.1
+  port: 2323
+  protocol: TCP
+verification_method: tcp_port
+expected_state:
+  port_state: closed
+timeout_seconds: 4.0
+remediation_guidance: Stop the legacy service and restrict inbound access on the firewall.
+risk_classification: Critical

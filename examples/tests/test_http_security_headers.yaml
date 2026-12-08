@@ -1,0 +1,27 @@
+test_id: TEST-HTTP-001
+name: Verify HTTP Security Response Headers
+description: Confirms presence of HSTS, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, CSP, and Permissions-Policy.
+category: web
+finding_reference: FIND-003
+definition_version: "1.0.0"
+target:
+  host: 127.0.0.1
+  port: 8080
+  protocol: HTTP
+  path: /
+verification_method: http_headers
+expected_state:
+  http_method: GET
+  verify_tls: false
+  required_headers:
+    Strict-Transport-Security:
+      contains: max-age=
+    Content-Security-Policy: "*"
+    X-Content-Type-Options:
+      equals: nosniff
+    X-Frame-Options: "*"
+    Referrer-Policy: "*"
+    Permissions-Policy: "*"
+timeout_seconds: 3.0
+remediation_guidance: Add standard HTTP security headers at the reverse proxy or web application layer.
+risk_classification: Medium

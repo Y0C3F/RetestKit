@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "retestkit"
+version = "1.1.0"
+description = "RetestKit - Continuous Vulnerability Remediation Verification Platform (CLI + YAML Engine)"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+
+[project.scripts]
+retestkit = "retestkit.cli.main:app"
+
+[tool.setuptools.packages.find]
+include = ["retestkit*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

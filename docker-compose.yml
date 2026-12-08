@@ -1,0 +1,15 @@
+services:
+  retestkit:
+    build: .
+    container_name: retestkit-platform
+    ports:
+      - "8095:8095"
+    environment:
+      - RETESTKIT_ENVIRONMENT=production
+      - RETESTKIT_SECRET_KEY=${RETESTKIT_SECRET_KEY:-change-me-in-production}
+    volumes:
+      - retestkit_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  retestkit_data:

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>RetestKit — {{ title }}</title>
+  <style>
+    body { font-family: "Segoe UI", system-ui, sans-serif; background: #070b14; color: #e2e8f0; margin: 0; padding: 2rem; }
+    .container { max-width: 1100px; margin: 0 auto; }
+    .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 1.25rem; margin-bottom: 1.25rem; }
+    .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.75rem; margin-bottom: 1.25rem; }
+    .kpi { background: #0f172a; border: 1px solid #1e293b; border-radius: 8px; padding: 0.9rem; }
+    .kpi-val { font-size: 1.6rem; font-weight: 700; color: #38bdf8; }
+    .kpi-lbl { font-size: 0.75rem; color: #94a3b8; }
+    h1, h2 { margin-top: 0; color: #38bdf8; }
+    .badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
+    .FIXED { background: #064e3b; color: #6ee7b7; }
+    .STILL_PRESENT, .REAPPEARED { background: #7f1d1d; color: #fca5a5; }
+    .NOT_VERIFIABLE, .NEVER_TESTED { background: #78350f; color: #fcd34d; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { border-bottom: 1px solid #1e293b; padding: 0.6rem; text-align: left; }
+    th { color: #94a3b8; }
+    @media print {
+      body { background: #ffffff; color: #0f172a; padding: 0.5in; }
+      .card, .kpi { background: #ffffff; border: 1px solid #cbd5e1; }
+      h1, h2, .kpi-val { color: #0369a1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>RetestKit — {{ title }}</h1>
+      <p style="color:#94a3b8;font-size:0.85rem;">Report Type: {{ report_type }} • Generated UTC: {{ generated_at }}</p>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-lbl">Total Findings</div><div class="kpi-val">{{ summary.total }}</div></div>
+      <div class="kpi"><div class="kpi-lbl">Fixed</div><div class="kpi-val" style="color:#10b981;">{{ summary.fixed }}</div></div>
+      <div class="kpi"><div class="kpi-lbl">Still Present</div><div class="kpi-val" style="color:#f87171;">{{ summary.still_present }}</div></div>
+      <div class="kpi"><div class="kpi-lbl">Reappeared</div><div class="kpi-val" style="color:#ef4444;">{{ summary.reappeared }}</div></div>
+      <div class="kpi"><div class="kpi-lbl">Remediation Rate</div><div class="kpi-val">{{ summary.remediation_pct }}%</div></div>
+    </div>
+
+    <div class="card">
+      <h2>Findings &amp; Verification Status</h2>
+      <table>
+        <thead>
+          <tr><th>Finding ID</th><th>Title</th><th>Severity</th><th>Asset</th><th>Owner</th><th>Status</th><th>Last Execution</th></tr>
+        </thead>
+        <tbody>
+          {% for f in findings %}
+          <tr>
+            <td><code>{{ f.finding_id }}</code></td>
+            <td>{{ f.title }}</td>
+            <td>{{ f.severity }}</td>
+            <td>{{ f.asset }}</td>
+            <td>{{ f.owner }}</td>
+            <td><span class="badge {{ f.remediation_status }}">{{ f.remediation_status }}</span></td>
+            <td>{{ f.last_execution_summary or "-" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>

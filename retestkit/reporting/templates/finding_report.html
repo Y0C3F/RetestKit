@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>RetestKit — Finding Verification Report ({{ finding.finding_id }})</title>
+  <style>
+    body { font-family: "Segoe UI", system-ui, sans-serif; background: #070b14; color: #e2e8f0; margin: 0; padding: 2rem; }
+    .container { max-width: 960px; margin: 0 auto; }
+    .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 1.25rem; margin-bottom: 1.25rem; }
+    h1, h2, h3 { margin-top: 0; color: #38bdf8; }
+    .badge { display: inline-block; padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+    .FIXED { background: #064e3b; color: #6ee7b7; }
+    .STILL_PRESENT, .REAPPEARED { background: #7f1d1d; color: #fca5a5; }
+    .NOT_VERIFIABLE, .NEVER_TESTED { background: #78350f; color: #fcd34d; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { border-bottom: 1px solid #1e293b; padding: 0.6rem; text-align: left; vertical-align: top; }
+    th { color: #94a3b8; }
+    pre { background: #020617; padding: 0.75rem; border-radius: 6px; overflow-x: auto; font-size: 0.78rem; color: #7dd3fc; }
+    .meta { color: #94a3b8; font-size: 0.85rem; }
+    @media print {
+      body { background: #ffffff; color: #0f172a; padding: 0.5in; }
+      .card { background: #ffffff; border: 1px solid #cbd5e1; break-inside: avoid; }
+      h1, h2, h3 { color: #0369a1; }
+      pre { background: #f8fafc; color: #0f172a; border: 1px solid #e2e8f0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>RetestKit — Finding Verification Report</h1>
+      <p class="meta">Find it. Fix it. Verify it. Keep it fixed. • Generated UTC: {{ generated_at }}</p>
+      <h2>{{ finding.finding_id }}: {{ finding.title }}</h2>
+      <p><span class="badge {{ finding.remediation_status }}">{{ finding.remediation_status }}</span></p>
+      <table>
+        <tr><th>Severity</th><td>{{ finding.severity }}</td><th>Asset</th><td>{{ finding.asset }} ({{ finding.asset_id }})</td></tr>
+        <tr><th>Owner</th><td>{{ finding.owner }}</td><th>Source</th><td>{{ finding.source }}</td></tr>
+        <tr><th>Original Finding</th><td colspan="3">{{ finding.description }}</td></tr>
+        <tr><th>Remediation Guidance</th><td colspan="3">{{ finding.remediation_notes or "Refer to linked YAML test guidance." }}</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>Verification Execution History &amp; Observed Technical Evidence</h3>
+      {% if executions %}
+      <table>
+        <thead>
+          <tr><th>Execution ID</th><th>Timestamp (UTC)</th><th>Test</th><th>Previous → Current</th><th>Summary</th><th>Evidence SHA-256</th></tr>
+        </thead>
+        <tbody>
+          {% for ex in executions %}
+          <tr>
+            <td><code>{{ ex.execution_id }}</code></td>
+            <td>{{ ex.execution_timestamp_utc }}</td>
+            <td><code>{{ ex.test_id }}</code></td>
+            <td>{{ ex.previous_status }} → <span class="badge {{ ex.current_status }}">{{ ex.current_status }}</span></td>
+            <td>{{ ex.summary }}</td>
+            <td><code>{{ ex.evidence_hash[:16] }}...</code></td>
+          </tr>
+          <tr>
+            <td colspan="6">
+              <strong>Expected State:</strong>
+              <pre>{{ ex.expected_pretty }}</pre>
+              <strong>Observed Evidence:</strong>
+              <pre>{{ ex.observed_pretty }}</pre>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="meta">No verification executions recorded yet for this finding.</p>
+      {% endif %}
+    </div>
+  </div>
+</body>
+</html>

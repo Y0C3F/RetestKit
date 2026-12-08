@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "finding_id": "FIND-001",
+      "title": "Obsolete TLS 1.0/1.1 Enabled",
+      "description": "Legacy TLS versions detected on HTTPS endpoint",
+      "severity": "High",
+      "asset_id": "ASSET-LOCAL-WEB",
+      "asset": "127.0.0.1",
+      "owner": "secops",
+      "source": "pentest-2026",
+      "test_ids": ["TEST-TLS-001"],
+      "remediation_notes": "Disable TLS 1.0 and 1.1 and enforce TLS 1.2/1.3"
+    }
+  ]
+}

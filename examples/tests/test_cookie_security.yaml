@@ -1,0 +1,20 @@
+test_id: TEST-COOKIE-001
+name: Verify Session Cookie Security Flags
+description: Ensures Set-Cookie headers enforce Secure, HttpOnly, and SameSite without storing cookie values.
+category: web
+finding_reference: FIND-COOKIE-001
+definition_version: "1.0.0"
+target:
+  host: 127.0.0.1
+  port: 8080
+  protocol: HTTP
+  path: /
+verification_method: cookie_security
+expected_state:
+  verify_tls: false
+  require_secure: true
+  require_httponly: true
+  require_samesite: ["lax", "strict"]
+timeout_seconds: 3.0
+remediation_guidance: Set Secure, HttpOnly, and SameSite=Lax or Strict on all session cookies.
+risk_classification: High
