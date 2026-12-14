@@ -12,6 +12,22 @@
 
 ---
 
+## Project Context & Why It Exists
+
+Security remediation teams and auditors frequently need to verify whether a reported web/TLS/header weakness has truly been fixed—or reappeared—without running intrusive exploitation tools. **RetestKit** provides a **fail-closed, non-destructive verification workflow** combining deep passive URL/DNS/TLS/ASN intelligence, cryptographic SHA-256 evidence snapshots, and an isolated **Local Homelab Sandbox** to demonstrate `STILL_PRESENT → FIXED → REAPPEARED` lifecycle transitions.
+
+---
+
+## Screenshots
+
+### 1. 3D Cyber-Globe & 8-Component URL Anatomy
+![RetestKit 3D Cyber-Globe and URL Anatomy](docs/screenshots/retestkit-globe.png)
+
+### 2. Findings, Cryptographic SHA-256 Evidence & Homelab Sandbox
+![RetestKit Findings and Homelab Sandbox](docs/screenshots/retestkit-findings.png)
+
+---
+
 ## Key Features (v1.1.0)
 
 ### 1. Interactive 3D Cyber-Globe UI (`Three.js`)
